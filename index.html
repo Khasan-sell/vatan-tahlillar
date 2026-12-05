@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vatan Clinic — Tahlillar kalkulyatori va narxlar ro'yxati</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-light: #f0fdfa;
+    --accent: #0284c7;
+    --warn-bg: #fffbeb;
+    --warn-border: #f59e0b;
+    --warn-text: #92400e;
+    --info-bg: #eff6ff;
+    --info-border: #3b82f6;
+    --info-text: #1e40af;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --radius: 14px;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding-bottom: 110px;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #0284c7 100%);
+    color: #fff;
+    padding: 24px 18px 28px;
+    box-shadow: 0 6px 24px rgba(15, 118, 110, 0.22);
+  }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand h1 {
+    font-size: 1.45rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    font-size: 0.92rem;
+    opacity: 0.92;
+    margin-top: 3px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:active { transform: scale(0.98); }
+
+  .btn-light {
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+  }
+
+  .btn-light:hover { background: rgba(255, 255, 255, 0.25); }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .btn-primary:hover { background: var(--primary-dark); }
+
+  .btn-outline {
+    background: #fff;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-outline:hover { background: #f1f5f9; }
+
+  .container {
+    max-width: 1120px;
+    margin: -14px auto 0;
+    padding: 0 16px;
+  }
+
+  .toolbar {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .search-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .search-wrap {
+    position: relative;
+    flex: 1 1 260px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 11px 14px 11px 38px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.95rem;
+    outline: none;
+    background: #f8fafc;
+  }
+
+  .search-input:focus {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+
+  .cat-pills {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .cat-pill {
+    white-space: nowrap;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .cat-pill:hover { border-color: var(--primary); color: var(--primary); }
+
+  .cat-pill.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .category-block {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .category-header {
+    padding: 13px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .category-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .category-meta {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .test-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background 0.12s ease;
+  }
+
+  .test-item:last-child { border-bottom: none; }
+  .test-item:hover { background: #f8fafc; }
+  .test-item.selected { background: var(--primary-light); }
+
+  .test-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    flex: 1;
+  }
+
+  .test-checkbox {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .test-name {
+    font-size: 0.93rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .test-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 5px;
+  }
+
+  .badge {
+    font-size: 0.73rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .badge-fast {
+    background: #ecfeff;
+    color: #0e7490;
+    border: 1px solid #a5f3fc;
+  }
+
+  .badge-fasting {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+
+  .badge-note {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+
+  .test-price {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--primary-dark);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .summary-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    padding: 18px;
+    position: sticky;
+    top: 16px;
+  }
+
+  .summary-card h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .selected-list {
+    max-height: 250px;
+    overflow-y: auto;
+    border: 1px solid #f1f5f9;
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: #fafbfc;
+    margin-bottom: 14px;
+  }
+
+  .selected-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 0.85rem;
+  }
+
+  .selected-item:last-child { border-bottom: none; }
+
+  .remove-btn {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 4px;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 20px 10px;
+    font-size: 0.88rem;
+  }
+
+  .total-box {
+    background: var(--primary-light);
+    border: 1px solid #99f6e4;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+
+  .total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+  }
+
+  .total-row:last-child { margin-bottom: 0; }
+
+  .total-label { font-size: 0.9rem; color: #334155; font-weight: 600; }
+
+  .total-amount {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .turnaround-val {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .advice-box {
+    border-radius: 12px;
+    padding: 13px 14px;
+    margin-bottom: 14px;
+    font-size: 0.86rem;
+  }
+
+  .advice-fasting {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+  }
+
+  .advice-general {
+    background: var(--info-bg);
+    border: 1px solid var(--info-border);
+    color: var(--info-text);
+  }
+
+  .advice-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+  }
+
+  .advice-list {
+    padding-left: 18px;
+  }
+
+  .advice-list li {
+    margin-bottom: 5px;
+  }
+
+  .advice-list li:last-child { margin-bottom: 0; }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .action-buttons .btn-full {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+
+  .mobile-bar {
+    display: none;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px rgba(15, 23, 42, 0.1);
+    padding: 10px 16px;
+    z-index: 40;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 900px) {
+    .mobile-bar { display: flex; }
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 80;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: #fff;
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 680px;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .edit-row {
+    display: grid;
+    grid-template-columns: 1fr 130px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.86rem;
+  }
+
+  .edit-row input {
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.86rem;
+    text-align: right;
+  }
+
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+  }
+
+  @media print {
+    header, .toolbar, .catalog-col, .action-buttons, .mobile-bar, .toast, .modal-backdrop {
+      display: none !important;
+    }
+    body { background: #fff; padding: 0; }
+    .container { margin: 0; max-width: 100%; padding: 0; }
+    .summary-card { box-shadow: none; border: none; position: static; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>Vatan Clinic — Tahlillar kalkulyatori</h1>
+      <p>Kerakli tahlillarni tanlang — yakuniy summa, javob muddati va tayyorgarlik tavsiyalari avtomatik hisoblanadi</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-light" type="button" onclick="openPriceModal()">Narxlarni tahrirlash</button>
+      <button class="btn btn-light" type="button" onclick="clearSelection()">Tozalash</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="search-row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" class="search-input" type="text" placeholder="Tahlil nomini yozing (masalan: UQT / OАК, glyukoza, gepatit, spermogramma)..." oninput="renderCatalog()">
+      </div>
+    </div>
+    <div id="categoryPills" class="cat-pills"></div>
+  </div>
+
+  <div class="main-grid">
+    <div id="catalogCol" class="catalog-col"></div>
+
+    <aside class="summary-card">
+      <h2>
+        <span>Tanlangan tahlillar</span>
+        <span id="selectedCountBadge" class="category-meta">0 ta</span>
+      </h2>
+
+      <div id="selectedList" class="selected-list">
+        <div class="empty-state">Hali tahlil tanlanmagan. Ro'yxatdan kerakli tahlillarni belgilang.</div>
+      </div>
+
+      <div class="total-box">
+        <div class="total-row">
+          <span class="total-label">Jami summa:</span>
+          <span id="totalAmount" class="total-amount">0 so'm</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Javob chiqish muddati:</span>
+          <span id="turnaroundText" class="turnaround-val">—</span>
+        </div>
+      </div>
+
+      <div id="adviceBox" class="advice-box advice-general">
+        <div id="adviceTitle" class="advice-title">Tayyorgarlik bo'yicha eslatma</div>
+        <ul id="adviceList" class="advice-list">
+          <li>Tahlil tanlanganda qoidalar (och qoringa kelish, vaqt va tayyorgarlik) shu yerda avtomatik chiqadi.</li>
+        </ul>
+      </div>
+
+      <div class="action-buttons">
+        <button class="btn btn-primary btn-full" type="button" onclick="copySummary()">Hisob-kitob va tavsiyani nusxalash</button>
+        <button class="btn btn-outline" type="button" onclick="window.print()">Chop etish</button>
+        <button class="btn btn-outline" type="button" onclick="clearSelection()">Bekor qilish</button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="mobile-bar">
+  <div>
+    <div style="font-size:0.75rem;color:#64748b;">Jami (<span id="mobileCount">0</span> ta):</div>
+    <div id="mobileTotal" style="font-size:1.05rem;font-weight:800;color:#115e59;">0 so'm</div>
+  </div>
+  <button class="btn btn-primary" type="button" onclick="document.querySelector('.summary-card').scrollIntoView({behavior:'smooth'})">Xulosa va tavsiya</button>
+</div>
+
+<div id="toast" class="toast">Nusxalandi</div>
+
+<div id="priceModal" class="modal-backdrop" onclick="if(event.target===this)closePriceModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>Narxlarni tahrirlash (so'm)</strong>
+      <button class="btn btn-outline" type="button" onclick="closePriceModal()">Yopish</button>
+    </div>
+    <div id="priceEditorBody" class="modal-body"></div>
+    <div class="modal-foot">
+      <button class="btn btn-outline" type="button" onclick="resetPrices()">Asl narxlarga qaytarish</button>
+      <button class="btn btn-primary" type="button" onclick="savePrices()">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATEGORIES = [
+  {
+    id: "oak",
+    title: "UQT (Umumiy qon tahlili / OAK)",
+    defaultTime: "2 soat",
+    fastingAll: true,
+    items: [
+      { id: "oak-1", name: "UQT (Umumiy qon tahlili / OАК)", ru: "ОАК", price: 65000, time: "2 soat", fasting: true },
+      { id: "oak-2", name: "UQT + EChT (OАК+СОЭ)", ru: "ОАК+СОЭ", price: 65000, time: "2 soat", fasting: true },
+      { id: "oak-3", name: "Gemoglobin konsentratsiyasi (HGB)", ru: "Концентрация гемоглобина HGB", price: 60000, time: "2 soat", fasting: true },
+      { id: "oak-4", name: "Leykotsitlar", ru: "Лейкоциты", price: 45000, time: "2 soat", fasting: true }
+    ]
+  },
+  {
+    id: "express",
+    title: "Ekspress-testlar",
+    defaultTime: "2–3 soat",
+    items: [
+      { id: "exp-1", name: "Virusli gepatit C (HCV)", ru: "Вирусный гепатит C HCV", price: 95000, time: "2–3 soat" },
+      { id: "exp-2", name: "Virusli gepatit B (HBsAg)", ru: "Вирусный гепатит B HbsAg", price: 95000, time: "2–3 soat" },
+      { id: "exp-3", name: "Sifilis (RPR)", ru: "Сифилис RPr", price: 95000, time: "2–3 soat" },
+      { id: "exp-4", name: "RW (Vasserman reaksiyasi)", ru: "RW Реакция Вассермана", price: 140, time: "2–3 soat", note: "Narx jadvaldagi qiymat asosida ko'rsatilgan" }
+    ]
+  },
+  {
+    id: "hiv",
+    title: "OIV-infeksiyalari (VICh)",
+    defaultTime: "2 kun",
+    items: [
+      { id: "hiv-1", name: "Odam immunitet tanqisligi virusiga antitelalar (VICh 1/2) (IXLA)", ru: "ВИЧ1/2 ИХЛА", price: 140000, time: "2 kun" }
+    ]
+  },
+  {
+    id: "hematology",
+    title: "Gematologiya",
+    defaultTime: "1 kun",
+    items: [
+      { id: "hem-1", name: "Qon guruhi / Rezus-faktor", ru: "Группа крови Резус фактор", price: 75000, time: "1 kun" },
+      { id: "hem-2", name: "Rezus-faktor", ru: "Резус фактор", price: 75000, time: "1 kun", fasting: true },
+      { id: "hem-3", name: "Rezus-antitelalar", ru: "Резус-антитела", price: 335000, time: "1–2 kun" }
+    ]
+  },
+  {
+    id: "covid",
+    title: "COVID-19",
+    defaultTime: "1 kun",
+    items: [
+      { id: "cov-1", name: "SARS-CoV-2 (COVID-19) IgM sinfi antitelalari (IXLA)", ru: "IgM SARS-Cov-2 Covid-19 Ихла", price: 140000, time: "1 kun" },
+      { id: "cov-2", name: "SARS-CoV-2 (S) spayk oqsiliga antitelalar (IgG)", ru: "Антитела к спайковому S белку SARS-Cov-2", price: 140000, time: "1 kun" },
+      { id: "cov-3", name: "SARS-CoV-2 (COVID-19) antigenini aniqlash", ru: "Определение антигена SARS-COV-2 Covid-19", price: 115000, time: "1 kun" },
+      { id: "cov-4", name: "SARS-CoV-2 (COVID-19) IgG/IgM antitelalarini sifat jihatdan aniqlash (IXA)", ru: "IgG/IgM SARS-COV2 COVID-19 ИХА", price: 105000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "infections",
+    title: "Infeksiyalar",
+    defaultTime: "1–2 kun",
+    items: [
+      { id: "inf-1", name: "Sitomegalovirusga antitelalar (Cytomegalovirus) IgM", ru: "Ат к цитомегаловирусу IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-2", name: "Sitomegalovirusga antitelalar (Cytomegalovirus) IgG", ru: "Ат к цитомегаловирусу IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-3", name: "Toksoplazmaga antitelalar (Toxoplasma gondii) IgM", ru: "Ат к токсоплазме IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-4", name: "Toksoplazmaga antitelalar (Toxoplasma gondii) IgG", ru: "Ат к токсоплазме IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-5", name: "Xlamidiyaga antitelalar (Chlamydia trachomatis) IgG", ru: "Ат к хламидии IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-6", name: "Trixomonadaga AT (Trichomonas vaginalis), IgG", ru: "АТ к трихомонаде IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-7", name: "Trixomonadaga AT (Trichomonas vaginalis), IgM", ru: "АТ к трихомонаде IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-8", name: "Mikoplazmaga AT (Mycoplasma hominis) IgM", ru: "АТ к микоплазме IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-9", name: "Mikoplazmaga AT (Mycoplasma hominis) IgG", ru: "АТ к микоплазме IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-10", name: "Ureaplazmaga AT (Ureaplasma urealyticum) IgM", ru: "АТ к уреаплазме IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-11", name: "Ureaplazmaga AT (Ureaplasma urealyticum) IgG", ru: "АТ к уреаплазме IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-12", name: "Oddiy gerpes virusiga AT (Herpes simplex virus) 1, 2-tur IgM", ru: "АТ к вирусу простого герпеса 1 2 IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-13", name: "Oddiy gerpes virusiga AT (Herpes simplex virus) 1, 2-tur IgG", ru: "АТ к вирусу простого герпеса 1 2 IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-14", name: "Qizilcha virusiga AT (Rubella) IgM", ru: "АТ к вирусу краснухи IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-15", name: "Qizilcha virusiga AT (Rubella) IgG", ru: "АТ к вирусу краснухи IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-16", name: "Brutsellyoz qo'zg'atuvchisiga AT IgM", ru: "АТ к возбудителю бруцеллеза IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-17", name: "Brutsellyoz qo'zg'atuvchisiga AT IgG", ru: "АТ к возбудителю бруцеллеза IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-18", name: "Epshteyn-Barr virusi kapsid AGga AT IgG", ru: "АТ к капсидному АГ вируса Эпштейна-Барр IgG", price: 55000, time: "1–2 kun" },
+      { id: "inf-19", name: "Epshteyn-Barr virusi kapsid AGga AT IgM", ru: "АТ к капсидному АГ вируса Эпштейна-Барр IgM", price: 55000, time: "1–2 kun" },
+      { id: "inf-20", name: "Epshteyn-Barr virusi yadro AGga AT IgG", ru: "АТ к ядерному АГ вируса Эпштейна-Барр IgG", price: 55000, time: "1–2 kun" },
+      { id: "inf-21", name: "Epshteyn-Barr virusi yadro AGga AT IgM", ru: "АТ к ядерному АГ вируса Эпштейна-Барр IgM", price: 55000, time: "1–2 kun" },
+      { id: "inf-22", name: "Kandidaga AT (Candida albicans) IgG", ru: "АТ к кандиде IgG", price: 95000, time: "1–2 kun" },
+      { id: "inf-23", name: "Kandidaga AT (Candida albicans) IgM", ru: "АТ к кандиде IgM", price: 95000, time: "1–2 kun" },
+      { id: "inf-24", name: "Helicobacter pylori IgG", ru: "Helicobacter pylori IgG", price: 120000, time: "1–2 kun" },
+      { id: "inf-25", name: "Helicobacter pylori IgM", ru: "Helicobacter pylori IgM", price: 120000, time: "1–2 kun" },
+      { id: "inf-26", name: "Pnevmoniya xlamidiyalariga AT (Chlamydophila pneumoniae) IgG", ru: "АТ к хламидиям пневмонии IgG", price: 130000, time: "1–2 kun" },
+      { id: "inf-27", name: "Pnevmoniya xlamidiyalariga AT (Chlamydophila pneumoniae) IgM", ru: "АТ к хламидиям пневмонии IgM", price: 130000, time: "1–2 kun" },
+      { id: "inf-28", name: "Pnevmoniya mikoplazmasiga AT (Mycoplasma pneumoniae) IgM", ru: "АТ к микоплазме пневмонии IgM", price: 130000, time: "1–2 kun" },
+      { id: "inf-29", name: "Pnevmoniya mikoplazmasiga AT (Mycoplasma pneumoniae) IgG", ru: "АТ к микоплазме пневмонии IgG", price: 130000, time: "1–2 kun" },
+      { id: "inf-30", name: "Bordetella pertussis (Ko'kyo'tal)ga AT IgG", ru: "АТ к Bordetella pertussis Коклюш IgG", price: 105000, time: "1–2 kun" },
+      { id: "inf-31", name: "Bordetella pertussis (Ko'kyo'tal)ga AT IgM", ru: "АТ к Bordetella pertussis Коклюш IgM", price: 160000, time: "1–2 kun" },
+      { id: "inf-32", name: "Sil mikobakteriyalari IgM + IgG umumiy", ru: "Микобактерии туберкулеза IgM IgG суммарный", price: 160000, time: "1–2 kun" }
+    ]
+  },
+  {
+    id: "hepatitis",
+    title: "Virusli gepatitlar",
+    defaultTime: "1 kun",
+    items: [
+      { id: "hep-1", name: "Virusli gepatit C (HCV) (IXLA)", ru: "Вирусный гепатит C HCV ИХЛА", price: 100000, time: "1 kun" },
+      { id: "hep-2", name: "Virusli gepatit D (anti-HDV) umumiy (IXLA)", ru: "Вирусный гепатит D anti-HDV ИХЛА", price: 100000, time: "1 kun" },
+      { id: "hep-3", name: "Virusli gepatit A (anti-HAV) IgM (IXLA)", ru: "Вирусный гепатит A anti-HAV IgM ИХЛА", price: 105000, time: "1 kun" },
+      { id: "hep-4", name: "Virusli gepatit A (anti-HAV) IgG (IXLA)", ru: "Вирусный гепатит A anti-HAV IgG ИХЛА", price: 105000, time: "1 kun" },
+      { id: "hep-5", name: "Virusli gepatit B (HBsAg) (IXLA)", ru: "Вирусный гепатит B HBsAg ИХЛА", price: 105000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "microscopy",
+    title: "Mikroskopik tahlillar",
+    defaultTime: "1 kun",
+    items: [
+      { id: "mic-1", name: "Ayollar surtmasi (3 nuqtadan)", ru: "Женский мазок из 3-х точек", price: 75000, time: "1 kun" },
+      { id: "mic-2", name: "Uretra surtmasi", ru: "Мазок из уретры", price: 80000, time: "1 kun" },
+      { id: "mic-3", name: "Koprogramma", ru: "Копрограмма", price: 95000, time: "1 kun", sampleType: "stool" },
+      { id: "mic-4", name: "Najasda gijja tuxumlarini aniqlash", ru: "Кал на яйца глист", price: 85000, time: "1 kun", fasting: true, sampleType: "stool" },
+      { id: "mic-5", name: "Enterobiozga tekshiruv", ru: "Исследование на энтеробиоз", price: 75000, time: "1 kun" },
+      { id: "mic-6", name: "Halqum (zev) surtmasi", ru: "Мазок из зева", price: 75000, time: "1 kun" },
+      { id: "mic-7", name: "Surtma sitologiyasi (PAP-test)", ru: "Цитология мазка ПАП-тест", price: 220000, time: "1–2 kun" },
+      { id: "mic-8", name: "Suyuqlikli sitologiya (515 000 – 540 000 so'm)", ru: "Жидкостная цитология", price: 515000, time: "2 kun", note: "Boshlang'ich narx 515 000 so'm (515 000 – 540 000 so'm oralig'ida)" },
+      { id: "mic-9", name: "Spermogramma", ru: "Спермограмма", price: 115000, time: "1 kun", sampleType: "sperm" },
+      { id: "mic-10", name: "Kryuger bo'yicha spermogramma", ru: "Спермограмма по Крюгеру", price: 140000, time: "1 kun", fasting: true, sampleType: "sperm" },
+      { id: "mic-11", name: "Spermogramma MAR-test", ru: "Спермограмма MAR тест", price: 450000, time: "1 kun", sampleType: "sperm" },
+      { id: "mic-12", name: "Prostata soki", ru: "Сок простаты", price: 80000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "dermatology",
+    title: "Dermatologik tekshiruvlar",
+    defaultTime: "1 kun",
+    items: [
+      { id: "der-1", name: "Zamburug'ga tahlil", ru: "Анализ на грибок", price: 85000, time: "1 kun", fasting: true },
+      { id: "der-2", name: "Demodekoz", ru: "Демодекоз", price: 100000, time: "1 kun" },
+      { id: "der-3", name: "Qo'tir kanasi", ru: "Чесоточный клещ", price: 90000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "urine",
+    title: "Siydik tahlili",
+    defaultTime: "1 kun",
+    items: [
+      { id: "uri-1", name: "Umumiy siydik tahlili", ru: "Общий анализ мочи", price: 70000, time: "1 kun", fasting: true, sampleType: "urine" },
+      { id: "uri-2", name: "Nechiporenko bo'yicha siydik tahlili", ru: "Моча по Нечипоренко", price: 100000, time: "1 kun", fasting: true, sampleType: "urine" },
+      { id: "uri-3", name: "Zimnitskiy bo'yicha siydik tahlili", ru: "Исследование мочи по Зимницкому", price: 105000, time: "1 kun", sampleType: "urine" },
+      { id: "uri-4", name: "3 stakandan siydik sinamasi", ru: "Анализ мочи 3-х стаканная проба", price: 100000, time: "1 kun", sampleType: "urine" }
+    ]
+  },
+  {
+    id: "urine-bio",
+    title: "Siydik bioximiyasi",
+    defaultTime: "1 kun",
+    items: [
+      { id: "ub-1", name: "Siydikda alfa-amilaza (Diastaza)", ru: "Альфа-Амилаза Диастаза в моче", price: 55000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-2", name: "Siydikda glyukoza", ru: "Глюкоза в моче", price: 55000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-3", name: "Siydikda kreatinin", ru: "Креатинин в моче", price: 60000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-4", name: "Siydikda siydik kislotasi", ru: "Мочевая кислота в моче", price: 55000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-5", name: "Siydikda oqsil", ru: "Белок в моче", price: 60000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-6", name: "Siydikda Ca (kaltsiy)", ru: "Ca кальций в моче", price: 55000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-7", name: "Siydikda fosfor", ru: "Фосфор в моче", price: 55000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-8", name: "Siydikda magniy", ru: "Магний в моче", price: 55000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-9", name: "Siydikda atseton", ru: "Ацетон в моче", price: 55000, time: "1 kun", fasting: true, sampleType: "urine" },
+      { id: "ub-10", name: "Siydikda mochevina", ru: "Мочевина в моче", price: 50000, time: "1 kun", sampleType: "urine" },
+      { id: "ub-11", name: "Mis, sutkalik siydik", ru: "Медь суточная моча", price: 115000, time: "1 kun", sampleType: "urine" }
+    ]
+  },
+  {
+    id: "parasites",
+    title: "Parazitlar",
+    defaultTime: "1–2 kun",
+    items: [
+      { id: "par-1", name: "Exinokokkoz IgG", ru: "Эхинококкоз IgG", price: 95000, time: "1–2 kun" },
+      { id: "par-2", name: "Gelmintlarga AT IgG (Opistorxoz, trixinella, toksokara, exinokokk)", ru: "АТ к гельминтам IgG", price: 255000, time: "1–2 kun" },
+      { id: "par-3", name: "Askarida AGga AT (Ascaris lumbricoides) IgG", ru: "АТ к АГ аскарид IgG", price: 95000, time: "1–2 kun" },
+      { id: "par-4", name: "Lyambliya AGga AT (Lamblia intestinalis) IgM", ru: "АТ к АГ лямблий IgM", price: 95000, time: "1–2 kun" },
+      { id: "par-5", name: "Lyambliya AGga AT (Lamblia intestinalis) IgG", ru: "АТ к АГ лямблий IgG", price: 95000, time: "1–2 kun" },
+      { id: "par-6", name: "Lyambliya AGga AT (Lamblia intestinalis) umumiy", ru: "АТ к АГ лямблий суммарно", price: 95000, time: "1–2 kun" },
+      { id: "par-7", name: "Opistorxis AGga AT (Opisthorchis felineus) IgG", ru: "АТ к АГ описторхисов IgG", price: 95000, time: "1–2 kun" },
+      { id: "par-8", name: "Toksokara AGga AT (Toxocara canis) IgG", ru: "АТ к АГ токсокар IgG", price: 95000, time: "1–2 kun" },
+      { id: "par-9", name: "Trixinella AGga AT (Trichinella spiralis) IgG", ru: "АТ к АГ трихинелл IgG", price: 95000, time: "1–2 kun" },
+      { id: "par-10", name: "Exinokokk AGga AT (Echinococcus granulosus) IgG", ru: "АТ к АГ эхинококка IgG", price: 95000, time: "1–2 kun" }
+    ]
+  },
+  {
+    id: "autoimmune",
+    title: "Autoimmun kasalliklar diagnostikasi",
+    defaultTime: "1–2 kun",
+    items: [
+      { id: "aut-1", name: "ANA Screen (Antinuklear antitelalar) (IXLA)", ru: "ANA Screen Антинуклеарные антитела ИХЛА", price: 385000, time: "1–2 kun" },
+      { id: "aut-2", name: "Siklik sitrullinlangan peptidga antitelalar (ATsTsP, Anti-CCP) (IXLA)", ru: "АЦЦП Anti-CCP ИХЛА", price: 245000, time: "1–2 kun" },
+      { id: "aut-3", name: "Anti-fosfolipid skrin IgM", ru: "Анти-фосфолипид скрин IgM", price: 400000, time: "1–2 kun" },
+      { id: "aut-4", name: "Anti-fosfolipid skrin IgG", ru: "Анти-фосфолипид скрин IgG", price: 400000, time: "1–2 kun" },
+      { id: "aut-5", name: "To'qima transglutaminazasiga IgA antitelalar", ru: "Антитела IgA к тканевой трансглютаминазе", price: 440000, time: "1–2 kun" },
+      { id: "aut-6", name: "Antimitroxondrial antitelalar (AMA-M2, IgG)", ru: "Антимитохондриальные антитела AMA-M2 IgG", price: 440000, time: "1–2 kun" },
+      { id: "aut-7", name: "Scl-70 antigeniga antitelalar (Anti-Scl-70)", ru: "Антитела к антигену Scl-70", price: 360000, time: "1–2 kun" },
+      { id: "aut-8", name: "Antineytrofil antitelalar, umumiy (ANCA Screen: Anti-PR-3, Anti-MPO)", ru: "Антинейтрофильные антитела ANCA Screen", price: 265000, time: "1–2 kun" }
+    ]
+  },
+  {
+    id: "hormones",
+    title: "Gormonlar",
+    defaultTime: "1 kun",
+    items: [
+      { id: "hor-1", name: "Tireoglobulin (IXLA)", ru: "Тиреоглобулин ИХЛА", price: 175000, time: "1 kun", hormone: true },
+      { id: "hor-2", name: "Tireoid peroksidazaga autoantitelalar (AT-TPO) (IXLA)", ru: "АТ-ТПО ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-3", name: "Tireotrop gormon TTG (IXLA)", ru: "Тиреотропный гормон ТТГ ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-4", name: "Triyodtironin erkin T3 sv (IXLA)", ru: "Трийодтиронин свободный Т3 св ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-5", name: "Triyodtironin umumiy T3 (IXLA)", ru: "Трийодтиронин общий Т3 ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-6", name: "Tiroksin umumiy T4 (IXLA)", ru: "Тироксин общий Т4 ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-7", name: "Tiroksin erkin T4 sv (IXLA)", ru: "Тироксин свободный Т4 св ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-8", name: "Tireoglobulinga antitelalar (AT-TG) (IXLA)", ru: "Антитела к тиреоглобулину АТ-ТГ ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-9", name: "Progesteron (IXLA)", ru: "Прогестерон ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-10", name: "Lyuteinlovchi gormon (LG) (IXLA)", ru: "Лютеинизирующий гормон ЛГ ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-11", name: "Follikulostimullovchi gormon FSG (IXLA)", ru: "Фолликулостимулирующий гормон ФСГ ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-12", name: "Estradiol E2 (Estrogen) (IXLA)", ru: "Эстрадиол Е2 ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-13", name: "Testosteron (IXLA)", ru: "Тестостерон ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-14", name: "Erkin testosteron (IXLA)", ru: "Свободный тестостерон ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-15", name: "Prolaktin (IXLA)", ru: "Пролактин ИХЛА", price: 110000, time: "1 kun", hormone: true },
+      { id: "hor-16", name: "Degidroepiandrosteron sulfat (DHEA-S) (IXLA)", ru: "ДГЭА-С DHEA-S ИХЛА", price: 125000, time: "1 kun", hormone: true },
+      { id: "hor-17", name: "Androstendion (IXLA)", ru: "Андростендион ИХЛА", price: 295000, time: "1 kun", hormone: true },
+      { id: "hor-18", name: "17-ON progesteron (IXLA)", ru: "17-ОН прогестерон ИХЛА", price: 125000, time: "1 kun", hormone: true },
+      { id: "hor-19", name: "Estriol E3 (Estrogen) (IXLA)", ru: "Эстриол E3 ИХЛА", price: 115000, time: "1 kun", hormone: true },
+      { id: "hor-20", name: "Jinsiy steroidlarni bog'lovchi globulin (SHBG)", ru: "Секс-стероид связывающий глобулин SHBG", price: 115000, time: "1 kun", hormone: true },
+      { id: "hor-21", name: "Erkin xorionik gonadotropin (Free B-HCG) (IXLA)", ru: "Free B-HCG ИХЛА", price: 160000, time: "1 kun", hormone: true },
+      { id: "hor-22", name: "Homiladorlik bilan bog'liq plazma oqsili A (PAPP-A)", ru: "PAPP-A", price: 140000, time: "1 kun", hormone: true },
+      { id: "hor-23", name: "Xorionik gonadotropin (β-XGCh) (IXLA)", ru: "ХГЧ ИХЛА", price: 115000, time: "1 kun", hormone: true },
+      { id: "hor-24", name: "Paratireoid gormon (IXLA)", ru: "Паратиреоидный гормон ИХЛА", price: 250000, time: "1 kun", hormone: true },
+      { id: "hor-25", name: "Kortizol (IXLA)", ru: "Кортизол ИХЛА", price: 125000, time: "1 kun", hormone: true },
+      { id: "hor-26", name: "Metanefrin (IXLA)", ru: "Метанефрин ИХЛА", price: 510000, time: "1 kun", hormone: true },
+      { id: "hor-27", name: "Adrenokortikotrop gormon AKTG (IXLA)", ru: "АКТГ ИХЛА", price: 275000, time: "1 kun", hormone: true },
+      { id: "hor-28", name: "Somatotrop gormon STG (IXLA)", ru: "Соматотропный гормон СТГ ИХЛА", price: 140000, time: "1 kun", hormone: true },
+      { id: "hor-29", name: "Renin (IXLA)", ru: "Ренин ИХЛА", price: 295000, time: "1 kun", hormone: true },
+      { id: "hor-30", name: "Aldosteron (IXLA)", ru: "Альдостерон ИХЛА", price: 295000, time: "1 kun", hormone: true },
+      { id: "hor-31", name: "Gomotsistein (IXLA)", ru: "Гомоцистеин ИХЛА", price: 440000, time: "1 kun", hormone: true },
+      { id: "hor-32", name: "Sistatin C", ru: "Цистатин C", price: 140000, time: "1 kun", hormone: true },
+      { id: "hor-33", name: "Ingibin-B", ru: "Ингибин-B", price: 440000, time: "1 kun", hormone: true },
+      { id: "hor-34", name: "Antimyuller gormoni (AMG)", ru: "Антимюллеров гормон АМГ", price: 440000, time: "1 kun", hormone: true },
+      { id: "hor-35", name: "Osteokaltsin", ru: "Остеокальцин", price: 385000, time: "1 kun", hormone: true },
+      { id: "hor-36", name: "Kaltsitonin (IXLA)", ru: "Кальцитонин ИХЛА", price: 255000, time: "1 kun", hormone: true },
+      { id: "hor-37", name: "Insulin", ru: "Инсулин", price: 125000, time: "1 kun", hormone: true }
+    ]
+  },
+  {
+    id: "vitamins",
+    title: "Vitaminlar",
+    defaultTime: "1 kun",
+    items: [
+      { id: "vit-1", name: "Vitamin D-25 OH (IXLA)", ru: "Витамин D-25 OH ИХЛА", price: 275000, time: "1 kun" },
+      { id: "vit-2", name: "Vitamin B9 (Foliy kislotasi)", ru: "Витамин B9 Фолиевая кислота", price: 300000, time: "1 kun" },
+      { id: "vit-3", name: "Vitamin B12", ru: "Витамин B12", price: 220000, time: "1 kun" },
+      { id: "vit-4", name: "Vitamin B6 (Piridoksin / Foliy kislotasi ro'yxatidan)", ru: "Витамин B6", price: 300000, time: "1 kun" },
+      { id: "vit-5", name: "Vitamin A", ru: "Витамин A", price: 490000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "biochemistry",
+    title: "Bioximiya",
+    defaultTime: "1 kun",
+    items: [
+      { id: "bio-1", name: "Umumiy oqsil", ru: "Общий белок", price: 65000, time: "1 kun" },
+      { id: "bio-2", name: "Albumin", ru: "Альбумин", price: 65000, time: "1 kun" },
+      { id: "bio-3", name: "Umumiy bilirubin", ru: "Общий билирубин", price: 65000, time: "1 kun" },
+      { id: "bio-4", name: "Siydik kislotasi", ru: "Мочевая кислота", price: 65000, time: "1 kun" },
+      { id: "bio-5", name: "To'g'ri (pryamoy) bilirubin", ru: "Прямой билирубин", price: 55000, time: "1 kun" },
+      { id: "bio-6", name: "Temir", ru: "Железо", price: 65000, time: "1 kun" },
+      { id: "bio-7", name: "Ovqatdan keyingi glyukoza", ru: "Глюкоза после еды", price: 0, time: "1 kun", note: "Narx 0 so'm ko'rsatilgan" },
+      { id: "bio-8", name: "Alaninaminotransferaza (ALT)", ru: "Аланинаминотрансфераза АЛТ", price: 65000, time: "1 kun" },
+      { id: "bio-9", name: "Boshqa (nepryamoy) bilirubin", ru: "Непрямой билирубин", price: 55000, time: "1 kun" },
+      { id: "bio-10", name: "Umumiy temir bog'lash qobiliyati (OJhSS)", ru: "ОЖСС", price: 130000, time: "1 kun" },
+      { id: "bio-11", name: "Aspartataminotransferaza (AST)", ru: "Аспартатаминотрансфераза АСТ", price: 65000, time: "1 kun" },
+      { id: "bio-12", name: "Rux (Sink)", ru: "Цинк", price: 120000, time: "1 kun" },
+      { id: "bio-13", name: "Mochevina", ru: "Мочевина", price: 55000, time: "1 kun" },
+      { id: "bio-14", name: "Alfa-amilaza (Diastaza)", ru: "Альфа-амилаза Диастаза", price: 65000, time: "1 kun" },
+      { id: "bio-15", name: "Ishqoriy fosfataza", ru: "Щелочная фосфатаза", price: 65000, time: "1 kun" },
+      { id: "bio-16", name: "Timol sinamasi", ru: "Тимоловая проба", price: 95000, time: "1 kun" },
+      { id: "bio-17", name: "Laktatdegidrogenaza (LDG)", ru: "Лактатдегидрогеназа ЛДГ", price: 65000, time: "1 kun" },
+      { id: "bio-18", name: "Gamma-glutamiltransferaza (GGT)", ru: "Гамма-глутамилтрансфераза ГГТ", price: 65000, time: "1 kun" },
+      { id: "bio-19", name: "Lipaza", ru: "Липаза", price: 65000, time: "1 kun" },
+      { id: "bio-20", name: "Glyukoza", ru: "Глюкоза", price: 65000, time: "1 kun" },
+      { id: "bio-21", name: "Kreatinin", ru: "Креатинин", price: 65000, time: "1 kun" },
+      { id: "bio-22", name: "Kreatinkinaza KK (CK)", ru: "Креатинкиназа СК", price: 75000, time: "1 kun" },
+      { id: "bio-23", name: "Kreatinkinaza-MV", ru: "Креатинкиназа-МВ", price: 180000, time: "1 kun" },
+      { id: "bio-24", name: "Umumiy kaltsiy", ru: "Кальций общий", price: 65000, time: "1 kun" },
+      { id: "bio-25", name: "Fosfor", ru: "Фосфор", price: 65000, time: "1 kun" },
+      { id: "bio-26", name: "Magniy", ru: "Магний", price: 65000, time: "1 kun" },
+      { id: "bio-27", name: "Ferritin", ru: "Ферритин", price: 110000, time: "1 kun" },
+      { id: "bio-28", name: "Mis (Copper)", ru: "Медь Copper", price: 170000, time: "1 kun" },
+      { id: "bio-29", name: "Ammiak", ru: "Аммиак", price: 430000, time: "1 kun" },
+      { id: "bio-30", name: "S-peptid", ru: "С-пептид", price: 125000, time: "1 kun" },
+      { id: "bio-31", name: "Glyukozaga tolerantlik testi (3 nuqta: och qoringa, 1 soat va 3 soatdan keyin)", ru: "Глюкозотолерантный тест 3 точки", price: 95000, time: "1 kun", fasting: true },
+      { id: "bio-32", name: "HOMA indeksi", ru: "Индекс HOMA", price: 245000, time: "1 kun", fasting: true },
+      { id: "bio-33", name: "Glikirlashgan gemoglobin", ru: "Гликолизированный гемоглобин", price: 110000, time: "1 kun" },
+      { id: "bio-34", name: "Bilirubin (umumiy, to'g'ri, boshqa)", ru: "Билирубин общ прям непрям", price: 50000, time: "1 kun" },
+      { id: "bio-35", name: "Pankreatik amilaza", ru: "Амилаза панкреатическая", price: 115000, time: "1 kun" },
+      { id: "bio-36", name: "Sut kislotasi", ru: "Молочная кислота", price: 65000, time: "1 kun" },
+      { id: "bio-37", name: "B-tipli N-uchli natriyuretik peptid (NT-proBNP)", ru: "NT-proBNP", price: 440000, time: "1 kun" },
+      { id: "bio-38", name: "Apolipoprotein A I (Apolipoprotein A I)", ru: "Аполипопротеин A I", price: 230000, time: "1 kun" },
+      { id: "bio-39", name: "Lipoprotein A", ru: "Липопротеин А", price: 200000, time: "1 kun" },
+      { id: "bio-40", name: "Glutamatdekarboksilaza (GAD65)", ru: "Глутаматдекарбоксилаза GAD65", price: 550000, time: "1 kun" },
+      { id: "bio-41", name: "Globulin", ru: "Глобулин", price: 115000, time: "1 kun" },
+      { id: "bio-42", name: "Gaptoglobin", ru: "Гаптоглобин", price: 230000, time: "1 kun" },
+      { id: "bio-43", name: "Seruloplazmin", ru: "Церулоплазмин", price: 220000, time: "1 kun" },
+      { id: "bio-44", name: "Selen", ru: "Селен", price: 450000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "electrolytes",
+    title: "Elektrolitlar",
+    defaultTime: "1 kun",
+    items: [
+      { id: "el-1", name: "Kaliy", ru: "Калий", price: 80000, time: "1 kun" },
+      { id: "el-2", name: "Natriy", ru: "Натрий", price: 80000, time: "1 kun" },
+      { id: "el-3", name: "Xlor", ru: "Хлор", price: 80000, time: "1 kun" },
+      { id: "el-4", name: "Yod", ru: "Йод", price: 330000, time: "1 kun" },
+      { id: "el-5", name: "Ionlashgan kaltsiy", ru: "Ионизированный кальций", price: 60000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "lipids",
+    title: "Lipid spektri",
+    defaultTime: "1 kun",
+    fastingAll: true,
+    items: [
+      { id: "lip-1", name: "Xolesterin-LPONP", ru: "Холестерол-ЛПОНП", price: 45000, time: "1 kun", fasting: true },
+      { id: "lip-2", name: "Umumiy xolesterin", ru: "Холестерин общий", price: 45000, time: "1 kun", fasting: true },
+      { id: "lip-3", name: "Xolesterin-LPVP", ru: "Холестерол-ЛПВП", price: 45000, time: "1 kun", fasting: true },
+      { id: "lip-4", name: "Xolesterin-LPNP", ru: "Холестерол-ЛПНП", price: 45000, time: "1 kun", fasting: true },
+      { id: "lip-5", name: "Triglitseridlar", ru: "Триглицериды", price: 50000, time: "1 kun", fasting: true },
+      { id: "lip-6", name: "Aterogenlik indeksi", ru: "Индекс атерогенности", price: 45000, time: "1 kun", fasting: true },
+      { id: "lip-7", name: "Gamma-glutamiltransferaza (GGT)", ru: "Гамма-глутамилтрансфераза ГГТ", price: 45000, time: "1 kun", fasting: true }
+    ]
+  },
+  {
+    id: "bio-base-8",
+    title: "Bioximiya Baza (8 ko'rsatkich)",
+    defaultTime: "1 kun",
+    items: [
+      { id: "bb8-1", name: "Glyukoza (Baza 8)", ru: "Глюкоза Биохимия База 8", price: 35000, time: "1 kun" },
+      { id: "bb8-2", name: "Umumiy bilirubin (Baza 8)", ru: "Общий билирубин Биохимия База 8", price: 35000, time: "1 kun" },
+      { id: "bb8-3", name: "To'g'ri bilirubin (Baza 8)", ru: "Прямой билирубин Биохимия База 8", price: 35000, time: "1 kun" },
+      { id: "bb8-4", name: "Mochevina (Baza 8)", ru: "Мочевина Биохимия База 8", price: 35000, time: "1 kun" },
+      { id: "bb8-5", name: "Umumiy oqsil (Baza 8)", ru: "Общий белок Биохимия База 8", price: 35000, time: "1 kun" },
+      { id: "bb8-6", name: "Kreatinin (Baza 8)", ru: "Креатинин Биохимия База 8", price: 35000, time: "1 kun" },
+      { id: "bb8-7", name: "Alaninaminotransferaza (ALT) (Baza)", ru: "Аланинаминотрансфераза АЛТ Биохимия Базовая", price: 35000, time: "1 kun" },
+      { id: "bb8-8", name: "Aspartataminotransferaza (AST) (Baza)", ru: "Аспартатаминотрансфераза АСТ Биохимия Базовая", price: 35000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "bio-std-14",
+    title: "Bioximiya standart (14 ko'rsatkich)",
+    defaultTime: "1 kun",
+    items: [
+      { id: "bs14-1", name: "Umumiy oqsil TP (Standart 14)", ru: "Общий белок ТП Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-2", name: "Glyukoza (Standart 14)", ru: "Глюкоза Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-3", name: "Alaninaminotransferaza (ALT) (Standart 14)", ru: "АЛТ Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-4", name: "Aspartataminotransferaza (AST) (Standart 14)", ru: "АСТ Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-5", name: "Umumiy bilirubin (Standart 14)", ru: "Общий билирубин Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-6", name: "To'g'ri bilirubin (Standart 14)", ru: "Прямой билирубин Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-7", name: "Mochevina (Standart 14)", ru: "Мочевина Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-8", name: "Kreatinin (Standart 14)", ru: "Креатинин Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-9", name: "Umumiy xolesterin (Standart 14)", ru: "Холестерин общий Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-10", name: "Triglitseridlar (Standart 14)", ru: "Триглицериды Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-11", name: "Kaliy (Standart 14)", ru: "Калий Стандарт 14", price: 75000, time: "1 kun" },
+      { id: "bs14-12", name: "Natriy (Standart 14)", ru: "Натрий Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-13", name: "Xlor (Standart 14)", ru: "Хлор Стандарт 14", price: 35000, time: "1 kun" },
+      { id: "bs14-14", name: "Alfa-amilaza (Diastaza) (Standart 14)", ru: "Альфа-амилаза Диастаза Стандарт 14", price: 35000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "bio-ext-21",
+    title: "Bioximiya kengaytirilgan (21 ko'rsatkich)",
+    defaultTime: "1 kun",
+    items: [
+      { id: "be21-1", name: "Umumiy oqsil (Kengaytirilgan 21)", ru: "Общий белок Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-2", name: "Glyukoza (Kengaytirilgan 21)", ru: "Глюкоза Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-3", name: "Alaninaminotransferaza (ALT) (Kengaytirilgan 21)", ru: "АЛТ Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-4", name: "Aspartataminotransferaza (AST) (Kengaytirilgan 21)", ru: "АСТ Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-5", name: "Umumiy bilirubin (Kengaytirilgan 21)", ru: "Общий билирубин Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-6", name: "To'g'ri bilirubin (Kengaytirilgan 21)", ru: "Прямой билирубин Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-7", name: "Mochevina (Kengaytirilgan 21)", ru: "Мочевина Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-8", name: "Kreatinin (Kengaytirilgan 21)", ru: "Креатинин Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-9", name: "Umumiy xolesterin (Kengaytirilgan 21)", ru: "Холестерин общий Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-10", name: "Triglitseridlar (Kengaytirilgan 21)", ru: "Триглицериды Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-11", name: "Alfa-amilaza (Diastaza) (Kengaytirilgan 21)", ru: "Альфа-амилаза Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-12", name: "Gamma-glutamiltransferaza (GGT) (Kengaytirilgan 21)", ru: "ГГТ Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-13", name: "Ishqoriy fosfataza (Kengaytirilgan 21)", ru: "Щелочная фосфатаза Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-14", name: "Globulin (Kengaytirilgan 21)", ru: "Глобулин Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-15", name: "Albumin (Kengaytirilgan 21)", ru: "Альбумин Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-16", name: "Laktatdegidrogenaza (LDG) (Kengaytirilgan 21)", ru: "ЛДГ Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-17", name: "Kreatinkinaza (Kengaytirilgan 21)", ru: "Креатинкиназа Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-18", name: "Siydik kislotasi (Kengaytirilgan 21)", ru: "Мочевая кислота Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-19", name: "Temir (Kengaytirilgan 21)", ru: "Железо Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-20", name: "Boshqa (nepryamoy) bilirubin (Kengaytirilgan 21)", ru: "Непрямой билирубин Расширенная 21", price: 25000, time: "1 kun" },
+      { id: "be21-21", name: "Ionlashgan kaltsiy (Kengaytirilgan 21)", ru: "Ионизированный кальций Расширенная 21", price: 60000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "gi",
+    title: "Oshqozon-ichak patologiyalari diagnostikasi",
+    defaultTime: "1–2 kun",
+    items: [
+      { id: "gi-1", name: "Pankreatik elastaza", ru: "Эластаза панкреатическая", price: 575000, time: "1–2 kun", sampleType: "stool" },
+      { id: "gi-2", name: "Fekal kalprotektin", ru: "Кальпротектин фекальный", price: 575000, time: "1–2 kun", sampleType: "stool" }
+    ]
+  },
+  {
+    id: "rheum",
+    title: "Revmatoid omil",
+    defaultTime: "1 kun",
+    items: [
+      { id: "rh-1", name: "Revmatoid omil (RF)", ru: "Ревматоидный фактор РФ", price: 70000, time: "1 kun" },
+      { id: "rh-2", name: "C-reaktiv oqsil (SRO)", ru: "С-реактивный белок", price: 70000, time: "1 kun" },
+      { id: "rh-3", name: "Antistreptolizin-O (ASLO)", ru: "Антистрептолизин-О", price: 70000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "bact",
+    title: "Bak.posev (Bakteriologik ekma)",
+    defaultTime: "3–5 kun",
+    items: [
+      { id: "bac-1", name: "Bak.posev — Burun", ru: "Бак.посев Нос", price: 200000, time: "3–5 kun", fasting: true },
+      { id: "bac-2", name: "Bak.posev — Halqum (Zev)", ru: "Бак.посев Зев", price: 200000, time: "3–5 kun", fasting: true },
+      { id: "bac-3", name: "Bak.posev — Konyunktiva (chap ko'z)", ru: "Бак.посев Конъюнктива левый глаз", price: 200000, time: "3–5 kun" },
+      { id: "bac-4", name: "Bak.posev — Quloq (chap)", ru: "Бак.посев Ухо левое", price: 200000, time: "3–5 kun" },
+      { id: "bac-5", name: "Bak.posev — Quloq (o'ng)", ru: "Бак.посев Ухо правое", price: 200000, time: "3–5 kun" },
+      { id: "bac-6", name: "Bak.posev — Qon sterillikka", ru: "Бак.посев Крови на стерильность", price: 200000, time: "3–5 kun" },
+      { id: "bac-7", name: "Bak.posev — Ona suti sterillikka", ru: "Бак.посев Грудное молоко на стерильность", price: 200000, time: "3–5 kun" },
+      { id: "bac-8", name: "Bak.posev — Shikastlangan soha (yaradan)", ru: "Бак.посев С участка поражения из раны", price: 200000, time: "3–5 kun" },
+      { id: "bac-9", name: "Bak.posev — Balg'am", ru: "Бак.посев Мокрота", price: 200000, time: "3–5 kun" },
+      { id: "bac-10", name: "Bak.posev — Konyunktiva (o'ng ko'z)", ru: "Бак.посев Конъюктива правый глаз", price: 200000, time: "3–5 kun" },
+      { id: "bac-11", name: "Bak.posev — Siydik", ru: "Бак.посев Моча", price: 205000, time: "3–5 kun", sampleType: "urine" },
+      { id: "bac-12", name: "Bak.posev — Najas (Disbakterioz)", ru: "Бак.посев Кала Дисбактериоз", price: 225000, time: "3–5 kun", sampleType: "stool" },
+      { id: "bac-13", name: "Bak.posev — 3 nuqtadan (ayollar)", ru: "Бак.посев из 3х точек женский", price: 230000, time: "3–5 kun" },
+      { id: "bac-14", name: "Bak.posev — Sperma", ru: "Бак.посев Спермы", price: 200000, time: "3–5 kun", sampleType: "sperm" },
+      { id: "bac-15", name: "Bak.posev — V nuqta", ru: "Бак.посев точка V", price: 115000, time: "3–5 kun" },
+      { id: "bac-16", name: "Bak.posev — C nuqta", ru: "Бак.посев точка C", price: 115000, time: "3–5 kun" },
+      { id: "bac-17", name: "Bak.posev — U nuqta", ru: "Бак.посев точка U", price: 115000, time: "3–5 kun" },
+      { id: "bac-18", name: "Bak.posev — Prostata soki", ru: "Бак.посев Сока простаты", price: 200000, time: "3–5 kun" },
+      { id: "bac-19", name: "Bak.posev — Ona suti sterillikka (o'ng ko'krak)", ru: "Бак.посев Грудное молоко на стерильность правая грудь", price: 200000, time: "3–5 kun" },
+      { id: "bac-20", name: "Bak.posev — Plevral suyuqlik", ru: "Бак.посев плевральной жидкости", price: 200000, time: "3–5 kun" },
+      { id: "bac-21", name: "Bak.posev — Najas", ru: "Бак.посев Кала", price: 200000, time: "3–5 kun", sampleType: "stool" }
+    ]
+  },
+  {
+    id: "coag",
+    title: "Koagulogramma",
+    defaultTime: "1 kun",
+    items: [
+      { id: "coa-1", name: "AChTV (АЧТВ)", ru: "АЧТВ", price: 45000, time: "1 kun" },
+      { id: "coa-2", name: "Protrombin vaqti", ru: "Протромбиновое время", price: 45000, time: "1 kun" },
+      { id: "coa-3", name: "Trombin vaqti (TT)", ru: "Тромбиновое время ТТ", price: 45000, time: "1 kun" },
+      { id: "coa-4", name: "PTI (ПТИ)", ru: "ПТИ", price: 0, time: "1 kun", note: "Narxni tahrirlash orqali kiriting" },
+      { id: "coa-5", name: "Fibrinogen", ru: "Фибриноген", price: 45000, time: "1 kun" },
+      { id: "coa-6", name: "Xalqaro normallashtirilgan nisbat (MNO / МНО)", ru: "МНО", price: 45000, time: "1 kun" },
+      { id: "coa-7", name: "D-dimer", ru: "Д-димер", price: 220000, time: "1 kun" },
+      { id: "coa-8", name: "Yugurik qizil yugurik antikoagulyanti (Lupus anticoagulantus, LA)", ru: "Волчаночный антикоагулянт LA", price: 440000, time: "1–2 kun" },
+      { id: "coa-9", name: "Suxarev bo'yicha ivish vaqti", ru: "Время свертываемости по Сухареву", price: 30000, time: "1 kun" },
+      { id: "coa-10", name: "Yugurik antikoagulyant, LA1/LA2 nisbati (antikoagulyant bilan birga)", ru: "Волчаночный антикоагулянт LA1/LA2", price: 440000, time: "1–2 kun" },
+      { id: "coa-11", name: "Antitrombin III", ru: "Антитромбин III", price: 295000, time: "1 kun" }
+    ]
+  },
+  {
+    id: "immuno",
+    title: "Immunologik tekshiruvlar",
+    defaultTime: "1–2 kun",
+    items: [
+      { id: "imm-1", name: "Interleykin-6 (IL-6)", ru: "Интерлейкин 6", price: 255000, time: "1–2 kun" },
+      { id: "imm-2", name: "Immunoglobulin A (IgA)", ru: "Иммуноглобулин A IgA", price: 100000, time: "1–2 kun" },
+      { id: "imm-3", name: "Immunoglobulin M (IgM)", ru: "Иммуноглобулин M IgM", price: 100000, time: "1–2 kun" },
+      { id: "imm-4", name: "Immunoglobulin G (IgG)", ru: "Иммуноглобулин G IgG", price: 110000, time: "1–2 kun" },
+      { id: "imm-5", name: "Prokaltsitonin", ru: "Прокальцитонин", price: 56000, time: "1–2 kun" },
+      { id: "imm-6", name: "Kardiolipinga antitelalar IgG", ru: "Антитела к кардиолипину IgG", price: 56000, time: "1–2 kun" },
+      { id: "imm-7", name: "Kardiolipinga antitelalar IgM", ru: "Антитела к кардиолипину IgM", price: 200000, time: "1–2 kun" },
+      { id: "imm-8", name: "Komplementning C3 komponenti", ru: "С3 компонент комплемента", price: 140000, time: "1–2 kun" },
+      { id: "imm-9", name: "Komplementning C4 komponenti", ru: "С4 компонент комплемента", price: 140000, time: "1–2 kun" },
+      { id: "imm-10", name: "Interleykin-1 (IL-1)", ru: "Интерлейкин 1", price: 200000, time: "1–2 kun" }
+    ]
+  },
+  {
+    id: "pcr",
+    title: "PZR (ПЦР)",
+    defaultTime: "1–2 kun",
+    items: [
+      { id: "pcr-1", name: "Gepatit B virusi DNKsi (HBV), sifat jihatdan", ru: "ДНК вируса гепатита B HBV Качественные", price: 170000, time: "1–2 kun" },
+      { id: "pcr-2", name: "Cytomegalovirus (Qon)", ru: "Cytomegalovirus Кровь", price: 170000, time: "1–2 kun" },
+      { id: "pcr-3", name: "Gepatit B virusi DNKsi (HBV), miqdoriy", ru: "ДНК вируса гепатита B HBV количественно", price: 295000, time: "1–2 kun" },
+      { id: "pcr-4", name: "Gepatit C virusi RNKsi (HCV), sifat jihatdan", ru: "РНК вируса гепатита C HCV Качественные", price: 170000, time: "1–2 kun" },
+      { id: "pcr-5", name: "SMV (Sitomegalovirus) DNKsi, miqdoriy", ru: "ДНК ЦМВ количественно", price: 170000, time: "1–2 kun" },
+      { id: "pcr-6", name: "Gepatit C virusi RNKsi (HCV), miqdoriy", ru: "РНК вируса гепатита C HCV количественно", price: 295000, time: "1–2 kun" }
+    ]
+  }
+];
+
+const DEFAULT_PRICES = {};
+const ALL_ITEMS = [];
+CATEGORIES.forEach(cat => {
+  cat.items.forEach(item => {
+    const fullItem = {
+      ...item,
+      categoryId: cat.id,
+      categoryTitle: cat.title,
+      time: item.time || cat.defaultTime,
+      fasting: Boolean(item.fasting || cat.fastingAll)
+    };
+    ALL_ITEMS.push(fullItem);
+    DEFAULT_PRICES[fullItem.id] = fullItem.price;
+  });
+});
+
+let customPrices = { ...DEFAULT_PRICES };
+try {
+  const saved = localStorage.getItem("vatan_clinic_prices_v1");
+  if (saved) customPrices = { ...DEFAULT_PRICES, ...JSON.parse(saved) };
+} catch (e) {}
+
+let activeCategory = "all";
+let selectedIds = new Set();
+
+function getPrice(id) {
+  const val = Number(customPrices[id]);
+  return Number.isFinite(val) && val >= 0 ? val : 0;
+}
+
+function formatSum(num) {
+  return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+}
+
+function renderPills() {
+  const wrap = document.getElementById("categoryPills");
+  const pills = [{ id: "all", title: "Barchasi" }, ...CATEGORIES.map(c => ({ id: c.id, title: c.title }))];
+  wrap.innerHTML = pills.map(p =>
+    `<button type="button" class="cat-pill ${activeCategory === p.id ? "active" : ""}" onclick="selectCategory('${p.id}')">${p.title}</button>`
+  ).join("");
+}
+
+function selectCategory(catId) {
+  activeCategory = catId;
+  renderPills();
+  renderCatalog();
+}
+
+function matchesSearch(item, q) {
+  if (!q) return true;
+  const hay = `${item.name} ${item.ru || ""} ${item.categoryTitle}`.toLowerCase();
+  return q.split(/\s+/).every(token => hay.includes(token));
+}
+
+function renderCatalog() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const col = document.getElementById("catalogCol");
+  let html = "";
+
+  CATEGORIES.forEach(cat => {
+    if (activeCategory !== "all" && activeCategory !== cat.id) return;
+    const catItems = ALL_ITEMS.filter(it => it.categoryId === cat.id && matchesSearch(it, q));
+    if (!catItems.length) return;
+
+    html += `<div class="category-block">
+      <div class="category-header">
+        <div class="category-title">${cat.title}</div>
+        <div class="category-meta">${cat.defaultTime}</div>
+      </div>`;
+
+    catItems.forEach(it => {
+      const checked = selectedIds.has(it.id);
+      const price = getPrice(it.id);
+      html += `<div class="test-item ${checked ? "selected" : ""}" onclick="toggleItem('${it.id}')">
+        <div class="test-left">
+          <input type="checkbox" class="test-checkbox" ${checked ? "checked" : ""} onclick="event.stopPropagation(); toggleItem('${it.id}')">
+          <div>
+            <div class="test-name">${it.name}</div>
+            <div class="test-tags">
+              <span class="badge badge-fast">⏱ ${it.time}</span>
+              ${it.fasting ? `<span class="badge badge-fasting">🍽 Och qoringa kelish kerak</span>` : ""}
+              ${it.note ? `<span class="badge badge-note">${it.note}</span>` : ""}
+            </div>
+          </div>
+        </div>
+        <div class="test-price">${formatSum(price)}</div>
+      </div>`;
+    });
+
+    html += `</div>`;
+  });
+
+  if (!html) {
+    html = `<div class="category-block"><div class="empty-state">Qidiruv bo'yicha tahlillar topilmadi.</div></div>`;
+  }
+
+  col.innerHTML = html;
+}
+
+function toggleItem(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+  renderCatalog();
+  renderSummary();
+}
+
+function clearSelection() {
+  selectedIds.clear();
+  renderCatalog();
+  renderSummary();
+}
+
+function estimateTurnaround(items) {
+  if (!items.length) return "—";
+  let maxDays = 0;
+  let maxHours = 0;
+
+  items.forEach(it => {
+    const t = (it.time || "").toLowerCase();
+    const dayMatches = [...t.matchAll(/(\d+)\s*(?:–|-)?\s*(\d+)?\s*kun/g)];
+    if (dayMatches.length) {
+      dayMatches.forEach(m => {
+        const d = Math.max(Number(m[1] || 0), Number(m[2] || 0));
+        if (d > maxDays) maxDays = d;
+      });
+    } else {
+      const hourMatches = [...t.matchAll(/(\d+)\s*(?:–|-)?\s*(\d+)?\s*soat/g)];
+      hourMatches.forEach(m => {
+        const h = Math.max(Number(m[1] || 0), Number(m[2] || 0));
+        if (h > maxHours) maxHours = h;
+      });
+    }
+  });
+
+  if (maxDays > 0) return `taxminan ${maxDays} kun ichida`;
+  if (maxHours > 0) return `taxminan ${maxHours} soat ichida`;
+  return "1 kun ichida";
+}
+
+function renderSummary() {
+  const chosen = ALL_ITEMS.filter(it => selectedIds.has(it.id));
+  const total = chosen.reduce((acc, it) => acc + getPrice(it.id), 0);
+
+  document.getElementById("selectedCountBadge").textContent = `${chosen.length} ta`;
+  document.getElementById("mobileCount").textContent = chosen.length;
+  document.getElementById("totalAmount").textContent = formatSum(total);
+  document.getElementById("mobileTotal").textContent = formatSum(total);
+  document.getElementById("turnaroundText").textContent = estimateTurnaround(chosen);
+
+  const listEl = document.getElementById("selectedList");
+  if (!chosen.length) {
+    listEl.innerHTML = `<div class="empty-state">Hali tahlil tanlanmagan. Ro'yxatdan kerakli tahlillarni belgilang.</div>`;
+  } else {
+    listEl.innerHTML = chosen.map(it =>
+      `<div class="selected-item">
+        <span>${it.name}</span>
+        <span style="display:flex;align-items:center;gap:6px;white-space:nowrap;">
+          <strong>${formatSum(getPrice(it.id))}</strong>
+          <button type="button" class="remove-btn" title="O'chirish" onclick="toggleItem('${it.id}')">×</button>
+        </span>
+      </div>`
+    ).join("");
+  }
+
+  const adviceBox = document.getElementById("adviceBox");
+  const adviceTitle = document.getElementById("adviceTitle");
+  const adviceList = document.getElementById("adviceList");
+
+  if (!chosen.length) {
+    adviceBox.className = "advice-box advice-general";
+    adviceTitle.textContent = "Tayyorgarlik bo'yicha eslatma";
+    adviceList.innerHTML = `<li>Tahlil tanlanganda qoidalar (och qoringa kelish, vaqt va tayyorgarlik) shu yerda avtomatik chiqadi.</li>`;
+    return;
+  }
+
+  const hasFasting = chosen.some(it => it.fasting);
+  const hasHormone = chosen.some(it => it.hormone);
+  const hasUrine = chosen.some(it => it.sampleType === "urine");
+  const hasStool = chosen.some(it => it.sampleType === "stool");
+  const hasSperm = chosen.some(it => it.sampleType === "sperm");
+
+  const tips = [];
+  if (hasFasting) {
+    tips.push("<strong>Och qoringa kelish kerak:</strong> tahlil topshirishdan oldin 8–12 soat ovqat yemang (faqat oddiy gazsiz suv ichish mumkin).");
+  }
+  if (hasHormone) {
+    tips.push("<strong>Gormonlar:</strong> ko'pchilik gormonlarni ertalab soat 08:00–10:00 oralig'ida topshirish tavsiya etiladi.");
+  }
+  if (hasUrine) {
+    tips.push("<strong>Siydik tahlili:</strong> ertalabki birinchi porsiya siydikni maxsus sterillangan idishga to'plang.");
+  }
+  if (hasStool) {
+    tips.push("<strong>Najas tahlili:</strong> namunani toza, quruq maxsus idishga begona aralashmalarsiz oling.");
+  }
+  if (hasSperm) {
+    tips.push("<strong>Spermogramma:</strong> topshirishdan oldin shifokor ko'rsatmasiga muvofiq 3–5 kun jinsiy perhiz (voz kechish) tavsiya etiladi.");
+  }
+  tips.push("Tahlil oldidan spirtli ichimliklar, ortiqcha jismoniy zo'riqish va shifokor bilan kelishilmagan dorilardan saqlaning.");
+
+  adviceBox.className = hasFasting ? "advice-box advice-fasting" : "advice-box advice-general";
+  adviceTitle.textContent = hasFasting ? "Muhim tavsiya: Och qoringa kelish kerak" : "Tayyorgarlik tavsiyalari";
+  adviceList.innerHTML = tips.map(t => `<li>${t}</li>`).join("");
+}
+
+function buildSummaryText() {
+  const chosen = ALL_ITEMS.filter(it => selectedIds.has(it.id));
+  if (!chosen.length) return "Vatan Clinic: tahlillar tanlanmagan.";
+  const total = chosen.reduce((acc, it) => acc + getPrice(it.id), 0);
+  const tips = [...document.querySelectorAll("#adviceList li")].map(li => "- " + li.textContent.trim());
+  return [
+    "Vatan Clinic — Tahlillar hisob-kitobi",
+    ...chosen.map(it => `• ${it.name}: ${formatSum(getPrice(it.id))} (${it.time})`),
+    `Jami summa: ${formatSum(total)}`,
+    `Javob muddati: ${estimateTurnaround(chosen)}`,
+    "",
+    "Tavsiyalar:",
+    ...tips
+  ].join("
+");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function copySummary() {
+  const txt = buildSummaryText();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => showToast("Hisob-kitob nusxalandi")).catch(() => fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+
+function fallbackCopy(txt) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand("copy");
+  document.body.removeChild(ta);
+  showToast("Hisob-kitob nusxalandi");
+}
+
+function openPriceModal() {
+  const body = document.getElementById("priceEditorBody");
+  body.innerHTML = ALL_ITEMS.map(it =>
+    `<div class="edit-row">
+      <label for="inp-${it.id}">${it.name}</label>
+      <input id="inp-${it.id}" type="number" min="0" step="1000" value="${getPrice(it.id)}">
+    </div>`
+  ).join("");
+  document.getElementById("priceModal").classList.add("open");
+}
+
+function closePriceModal() {
+  document.getElementById("priceModal").classList.remove("open");
+}
+
+function savePrices() {
+  ALL_ITEMS.forEach(it => {
+    const el = document.getElementById("inp-" + it.id);
+    if (el) {
+      const v = Number(el.value);
+      customPrices[it.id] = Number.isFinite(v) && v >= 0 ? v : 0;
+    }
+  });
+  try {
+    localStorage.setItem("vatan_clinic_prices_v1", JSON.stringify(customPrices));
+  } catch (e) {}
+  closePriceModal();
+  renderCatalog();
+  renderSummary();
+  showToast("Narxlar saqlandi");
+}
+
+function resetPrices() {
+  customPrices = { ...DEFAULT_PRICES };
+  try {
+    localStorage.removeItem("vatan_clinic_prices_v1");
+  } catch (e) {}
+  openPriceModal();
+  renderCatalog();
+  renderSummary();
+  showToast("Asl narxlar tiklandi");
+}
+
+renderPills();
+renderCatalog();
+renderSummary();
+</script>
+</body>
+</html>
